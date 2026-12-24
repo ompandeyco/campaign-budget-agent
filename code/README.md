@@ -85,3 +85,17 @@ Runs 7 deterministic checks on every row of `output.csv` (plus an equal-split ba
 - **Known Limitations:**
   - The 19 "losses" against the equal-split baseline in `evaluation.md` are all `cost_per_outcome` cases where the naive uncapped equal-split baseline ignored binding `ad_limits` / `scope_cap` ceilings (allocating more than allowed to the cheaper capped ad). Our optimizer's allocations are feasible-optimal under the actual caps.
   - Numeric grounding checks every number in `rationale` against evidence, not full semantic entailment.
+
+- Allocation is greedy: candidates are ranked by objective and filled in order
+  under caps. There is no minimum-efficiency cutoff, so leftover budget can
+  spill into weaker ads. Indivisible-block cases would be better served by an
+  exact search (dynamic programming).
+- Evidence thresholds default to a minimum of 1 outcome and 1 secondary-metric
+  denominator, so thin evidence can still be rated as supported. Raising these
+  is the first planned improvement.
+- The equal-split baseline in the evaluator ignores spending caps. All 19 cases
+  where the plan scored below the baseline were investigated and attributed to
+  this. In case_50 the plan scored 22.06 against the baseline's 22.75 (3.1%
+  gap). A cap-aware baseline is planned for a fairer comparison.
+- LLM output and API rate limits make exact reproduction of rationale text
+  non-deterministic. Allocations are deterministic.
